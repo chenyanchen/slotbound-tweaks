@@ -149,7 +149,7 @@ return function(T)
       if g and type(g[k]) == "string" then parts[#parts + 1] = g[k] end
     end
     local t = ownTable(lang)
-    for _, k in ipairs({ "tab.symbol_weights", "tab.unit_grades", "tab.imprints" }) do
+    for _, k in ipairs({ "tab.symbol_weights", "tab.unit_grades", "imprints.title", "units.help" }) do
       if t and type(t[k]) == "string" then parts[#parts + 1] = t[k] end
     end
     return (table.concat(parts, " "):gsub("%c", " "))

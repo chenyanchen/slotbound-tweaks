@@ -1,4 +1,4 @@
--- Picker tab: the shared UI behind the Items, Cores and Imprints tabs.
+-- Picker tab: the shared UI behind the Items, Cores and Units tabs.
 --
 -- Left: sections of slots (e.g. owned items, shop offers). Right: a catalog
 -- grid with filters and a detail box. The player selects a slot, then clicks
@@ -12,7 +12,8 @@
 --   unavailableText               shown when context() returns nil (optional)
 --                                 (this, help and noneText: strings or functions
 --                                 returning one, so they can follow the language)
---   catalog()                     -> list of defs ({ id, rarity, ... })
+--   catalog()                     -> list of defs ({ id, rarity, ... }); optional:
+--                                 without it the right side is only the detail box
 --   filters() -> { { key, label } }, filterOf(def) -> key ("all" shows everything)
 --   name(def), effect(def, level), icon(def) -> Image|nil
 --   color(def)                    -> {r, g, b} (optional; default: rarity color)
@@ -30,7 +31,11 @@
 --     emptyText(ctx, i)           -> label of an empty row (optional)
 --     noneText                    -> label when slots(ctx) == 0
 --     level(e), maxLevel(e), setLevel(ctx, i, level)   optional -/+ buttons
+--     minLevel(e)                 -> lowest level for -/+ (optional; default 1)
 --     remove(ctx, i)              optional x button
+--     scroll = true               rows keep their full height and this section
+--                                 scrolls (mouse wheel) in the space the others
+--                                 leave; without it, rows shrink to fit
 --   } }
 --
 -- Entries are matched by `id`. The returned tab has flash(fmt, ...) for a
@@ -127,7 +132,7 @@ return function(T)
   end
 
   function picker.tab(spec)
-    local F = { sel = { 1, 1 }, filter = "all", hit = {} } -- sel = { section, row }
+    local F = { sel = { 1, 1 }, filter = "all", hit = {}, scroll = {} } -- sel = { section, row }
     local tab = { id = spec.id, title = spec.title }
 
     local function setRarityColor(d, a)
@@ -188,7 +193,7 @@ return function(T)
       return edit(si, i, function(ctx, sec, e)
         if not sec.setLevel then return false end
         local cur = sec.level(e)
-        local nxt = math.max(1, math.min(sec.maxLevel(e), cur + dir * step))
+        local nxt = math.max(sec.minLevel and sec.minLevel(e) or 1, math.min(sec.maxLevel(e), cur + dir * step))
         if nxt == cur then return false end
         sec.setLevel(ctx, i, nxt)
         return true
@@ -247,25 +252,58 @@ return function(T)
         g.printf(text(spec.unavailableText) or T.tr("picker.no_run"), x, y + 8 * s, leftW)
       else
         clampSel(ctx)
-        local rows, headers = 0, 0
-        for _, sec in ipairs(spec.sections) do rows = rows + math.max(sec.slots(ctx), 1); headers = headers + 1 end
+        local rows, headers, scrolling = 0, 0, false
+        for _, sec in ipairs(spec.sections) do
+          headers = headers + 1
+          if sec.scroll then scrolling = true else rows = rows + math.max(sec.slots(ctx), 1) end
+        end
         local avail = helpY - 12 * s - y - headers * 30 * s - (headers - 1) * 14 * s
-        local rowH = math.floor(math.min(46 * s, avail / math.max(rows, 1)))
+        local rowH
+        if scrolling then
+          rowH = math.floor(46 * s)
+        else
+          rowH = math.floor(math.min(46 * s, avail / math.max(rows, 1)))
+        end
+        -- rows each scrolling section may show: what the others leave, shared
+        local nScroll = 0
+        for _, sec in ipairs(spec.sections) do if sec.scroll then nScroll = nScroll + 1 end end
+        local scrollRows = nScroll > 0 and math.max(1, math.floor((avail - rows * rowH) / nScroll / rowH)) or 0
         local bw = math.floor(math.min(30 * s, rowH - 10 * s))
         local ry = y
+        F.hit.scroll = {}
         for si, sec in ipairs(spec.sections) do
           if si > 1 then ry = ry + 14 * s end
           g.setFont(headFont); g.setColor(1, 1, 1, 1)
           g.print(sec.title(ctx), x, ry)
           ry = ry + 30 * s
+          local top = ry
           local n = sec.slots(ctx)
           if n == 0 then
             g.setFont(T.font(16 * s)); g.setColor(1, 1, 1, 0.35)
             g.print(text(sec.noneText) or T.tr("picker.none"), x, ry + 8 * s)
             ry = ry + rowH
           end
+          local first, last = 1, n
+          if sec.scroll then
+            local shown = math.min(n, scrollRows)
+            local off = math.max(0, math.min(F.scroll[si] or 0, n - shown))
+            if F.reveal and F.sel[1] == si then
+              if F.sel[2] <= off then off = F.sel[2] - 1 end
+              if F.sel[2] > off + shown then off = F.sel[2] - shown end
+            end
+            F.scroll[si] = off
+            first, last = off + 1, off + shown
+            local area = { x, ry, leftW + 14 * s, math.max(shown, 1) * rowH }
+            F.hit.scroll[#F.hit.scroll + 1] = { area, si, n - shown }
+            if n > shown then
+              local th = area[4] * shown / n
+              local ty = area[2] + (area[4] - th) * off / (n - shown)
+              g.setColor(1, 1, 1, 0.1); g.rectangle("fill", x + leftW + 6 * s, area[2], 4 * s, area[4] - 4 * s, 2 * s)
+              g.setColor(0.95, 0.78, 0.3, 0.8); g.rectangle("fill", x + leftW + 6 * s, ty, 4 * s, th - 4 * s, 2 * s)
+            end
+          end
           local nButtons = (sec.setLevel and 2 or 0) + (sec.remove and 1 or 0)
-          for i = 1, n do
+          for i = first, last do
             local e = sec.get(ctx, i)
             local r = { x, ry, leftW, rowH }
             F.hit.rows[#F.hit.rows + 1] = { r, si, i }
@@ -290,7 +328,7 @@ return function(T)
                   id = si .. ":" .. i,
                   x = b, y = by, w = bw, h = bw, gap = gap,
                   font = bf,
-                  canMinus = not locked and lv > 1,
+                  canMinus = not locked and lv > (sec.minLevel and sec.minLevel(e) or 1),
                   canPlus = not locked and lv < max,
                   onStep = function(dir)
                     F.sel = { si, i }
@@ -305,7 +343,9 @@ return function(T)
             end
             ry = ry + rowH
           end
+          if sec.scroll then ry = top + scrollRows * rowH end -- same height whatever n is
         end
+        F.reveal = false
       end
 
       ---------------- right: catalog ----------------
@@ -329,11 +369,11 @@ return function(T)
       end
 
       local items = {}
-      for _, d in ipairs(spec.catalog()) do
+      for _, d in ipairs(spec.catalog and spec.catalog() or {}) do
         if F.filter == "all" or spec.filterOf(d) == F.filter then items[#items + 1] = d end
       end
       local gridY = y + 36 * s
-      local detailH = 150 * s
+      local detailH = spec.catalog and 150 * s or helpY - 12 * s - y + 8 * s
       local gridH = helpY - 12 * s - detailH - gridY
       local cell = math.floor(52 * s)
       local cols, rows
@@ -407,7 +447,7 @@ return function(T)
           g.print(line, px, ly)
           ly = ly + ef:getHeight() + 2 * s
         end
-      else
+      elseif spec.catalog then
         g.setFont(T.font(16 * s)); g.setColor(1, 1, 1, 0.5)
         g.printf(T.tr("picker.hint"), px, dy + 10 * s, pw)
       end
@@ -436,6 +476,7 @@ return function(T)
       if total == 0 then return end
       at = ((at or 0) - 1 + dir) % total + 1
       F.sel = { flat[at][1], flat[at][2] }
+      F.reveal = true
     end
 
     function tab.keypressed(key)
@@ -499,7 +540,16 @@ return function(T)
     end
 
     -- select row i of section si (e.g. after placing an entry)
-    function tab.select(si, i) F.sel = { si, i } end
+    function tab.select(si, i) F.sel = { si, i }; F.reveal = true end
+
+    function tab.wheelmoved(_, dy, mx, my)
+      for _, a in ipairs(F.hit.scroll or {}) do
+        if inside(a[1], mx, my) then
+          F.scroll[a[2]] = math.max(0, math.min(a[3], (F.scroll[a[2]] or 0) - (dy > 0 and 1 or dy < 0 and -1 or 0)))
+          return
+        end
+      end
+    end
 
     tab._state, tab.spec = F, spec
     T.panel.addTab(tab)

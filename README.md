@@ -22,7 +22,7 @@ All features with settings live in one panel: press `F8` to open it, `Tab` to sw
 | **Unit Grades** | `F8` → Unit Grades | Edit the odds of each unit grade. Saved between sessions. |
 | **Items** | `F8` → Items | Add, swap, level or delete the run's items, or choose what the shop sells. |
 | **Cores** | `F8` → Cores | Add, swap or remove the run's cores, or choose what the core selection offers. |
-| **Imprints** | `F8` → Imprints | Add, swap, level or remove the imprints of the units on the board. |
+| **Units** | `F8` → Units | Edit the units on the board: their level (Lv), and add, swap, level or remove their imprints. |
 | **Spin Log** | none | Optional per-spin diagnostics written to `logs/tweaks.log`. Off by default. |
 
 Symbols, unit grades, items, cores and imprints, with their names, effects and icons, are all read from the game itself, so new content from a game update shows up without changing the tweaks.
@@ -31,7 +31,7 @@ More features are planned; see [Adding a feature](#adding-a-feature).
 
 ### Fair play: leaderboards
 
-Slotbound has online leaderboards. Once any tweak changes gameplay during a session (for example, non-default symbol weights or unit grade odds, or an edited item, core or imprint), leaderboard submissions are **blocked until the game is restarted**.
+Slotbound has online leaderboards. Once any tweak changes gameplay during a session (for example, non-default symbol weights or unit grade odds, or an edited item, core, imprint or unit level), leaderboard submissions are **blocked until the game is restarted**.
 To submit scores again, reset the tweaks to defaults (or turn them off) and restart the game.
 Steam achievements are not affected.
 
@@ -109,17 +109,24 @@ Percentages are weight ÷ total weight; the white tick marks the game's own valu
 
 While Unit Grades differs from the game's odds, the game's grade pity is switched off, so the percentages shown are what is rolled.
 
-### Items, Cores and Imprints tabs
+### Items, Cores and Units tabs
 
 The left side lists slots: the run's items and the shop, the run's cores and the core selection, or the units on the board and the selected unit's imprints.
 The right side is the catalog of everything the game has, with filters. Hover anything to see its effect.
 
-Click a slot (for Imprints, first a unit), then an entry in the catalog to put it there.
+Click a slot (for Units, first a unit, then one of its imprint slots), then an entry in the catalog to put it there.
 Change the level with `-` / `+` and remove with `x` or `Delete`. A gold corner in the catalog marks what you have, a green dot what is offered.
 
 - Each entry can be held once (per unit, for imprints). Slot counts are the game's own; the imprint list always shows as many rows as the largest unit can have, with the rest marked locked.
-- Editing is refused on the main menu, during a battle, while the slot machine is spinning (Cores, Imprints) and while the game's own imprint choice is open (Imprints).
+- Editing is refused on the main menu, during a battle, while the slot machine is spinning (Cores, Units) and while the game's own imprint choice or class promotion is open (Units).
 - Edited entries stay in the run's save, so continuing such a run after a restart blocks leaderboard submissions for that session too.
+
+### Units tab
+
+The list of units on the board scrolls (mouse wheel) when there are more than fit. Each unit has its own `-` / `+` for its level (or `Left` / `Right` on the selected unit; hold `Shift` for 5 at a time). Hover or select a unit to see its stars, stats, the level of its next star and its imprints; below the list are the selected unit's imprint slots.
+
+- Levels have no upper limit, as in the game. When a unit reaches the level of its next star, the game opens its own class promotion choice, just as after absorbing. Close the panel (`F8`) to choose; editing waits until the choice is made.
+- Levels can't go below what the unit's current stars need. Setting a level applies the game's level bonus to the stats; it doesn't add the extra stats absorbing units gives.
 
 ## Configuration
 
@@ -153,7 +160,7 @@ Slotbound is a LÖVE 11.5 / LuaJIT game. Its code ships encrypted, and the launc
    New inventory entries are built with the game's own `restorePurchasedItems`, the function that loads a saved run.
 6. **Unit Grades** rewrites `src.data.constants`' `unitGrades.probabilities`, which the game reads on every unit spawn, and bypasses `src.game.luck`'s grade pity while active.
 7. **Cores** adds and removes cores through the game's own `src.game.cores` `select` / `remove`, and edits the selection screen's offers (`ui._coreSelect.offers`).
-8. **Imprints** edits each board unit's `imprints` list (`battlefield.rosterUnits`), building entries from `src.data.constants`' `imprint.definitions` with the game's own level helper, the one absorbing uses.
+8. **Units** edits the board units (`battlefield.rosterUnits`). Levels are set with the game's own level setter; on reaching a new star it runs the game's promotion check, which opens its class promotion choice. Imprints are built from `src.data.constants`' `imprint.definitions` with the game's own level helper, the one absorbing uses.
 
 When launched from Steam, `launch.sh` takes two extra steps:
 
@@ -197,7 +204,7 @@ To find the game data and functions a feature needs, see [Investigating the game
    ```
 
    `T.panel.isShowing("<name>")` tells whether your tab is visible; `T.panel.button(rect, label, font, active, enabled)` draws a button and `T.panel.stepper(opts)` draws a unified `-` / `+` pair with hold-to-repeat.
-   For a bar editor like Symbol Weights or Unit Grades, use `T.weights.tab(spec)` (see `weights.lua`); for a "slots + catalog" tab like Items, Cores or Imprints, use `T.picker.tab(spec)` (see `picker.lua`).
+   For a bar editor like Symbol Weights or Unit Grades, use `T.weights.tab(spec)` (see `weights.lua`); for a "slots + catalog" tab like Items, Cores or Units, use `T.picker.tab(spec)` (see `picker.lua`). A new kind of unit property goes into the Units tab as a module under `units/` (see `features/units.lua`), not into a tab of its own.
 
 Other helpers:
 

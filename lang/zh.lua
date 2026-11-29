@@ -59,8 +59,7 @@ return {
   ["cores.remove_failed"] = "无法移除 %s。",
 
   -- Imprints
-  ["tab.imprints"] = "刻印",
-  ["imprints.help"] = "依次点单位、栏位、刻印   Del 移除",
+  ["imprints.title"] = "刻印",
   ["imprints.modal"] = "请先完成游戏的刻印选择。",
   ["imprints.list"] = "单位 %d 的刻印栏  %d/%d",
   ["imprints.locked"] = "（锁定）",
@@ -68,5 +67,13 @@ return {
   ["imprints.full"] = "该单位的刻印栏已满。",
   ["imprints.none"] = "没有刻印。",
   ["imprints.passes"] = "被吸收时传出：%s",
-  ["imprints.unit_meta"] = "%s  %s 星  刻印 %d/%d",
+
+  -- Units (the tab: level and stars here, imprints above)
+  ["units.help"] = "依次点单位、栏位、刻印   -/+ 改等级   Del 移除",
+  ["units.meta"] = "%s  %d/%d 星  Lv %d  刻印 %d/%d",
+  ["units.lv"] = "Lv %d",
+  ["units.next"] = "Lv %d 升至 %d 星（游戏会弹出职业转职）",
+  ["units.max_stars"] = "已达最高星级。",
+  ["units.promotion"] = "请先完成游戏的职业转职。",
+  ["units.level_failed"] = "无法修改等级。",
 }
