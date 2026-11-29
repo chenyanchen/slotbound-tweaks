@@ -8,6 +8,7 @@
 --     draw(x, y, w, h, s)         content rect in screen pixels, s = UI scale
 --     keypressed(key, scancode, isrepeat)
 --     mousepressed(x, y, button)  only called for clicks inside the content rect
+--     wheelmoved(dx, dy, mx, my)  mouse wheel while the mouse is over the panel
 --     onShow()                    tab became visible
 --   })
 --
@@ -17,7 +18,8 @@
 --   T.panel.hold(opts)            shared hold-to-repeat for keys or mouse buttons
 --   T.panel.stopHold()
 --
--- While the panel is open every key is swallowed; mouse clicks are swallowed
+-- While the panel is open every key is swallowed, and the wheel while the
+-- mouse is over it; mouse clicks are swallowed
 -- only when they land on the panel.
 
 return function(T)
@@ -332,6 +334,16 @@ return function(T)
       end
     end
     if inside(P.content, x, y) then call(activeTab(), "mousepressed", x, y, button) end
+    return true
+  end
+
+  -- the wheel goes to the active tab (with the mouse position) while the
+  -- mouse is over the panel
+  function P.wheelmoved(dx, dy)
+    if not P.open then return false end
+    local mx, my = love.mouse.getPosition()
+    if not inside(P.rect, mx, my) then return false end
+    call(activeTab(), "wheelmoved", dx, dy, mx, my)
     return true
   end
 

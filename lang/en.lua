@@ -66,8 +66,7 @@ return {
   ["cores.remove_failed"] = "Could not remove %s.",
 
   -- Imprints
-  ["tab.imprints"] = "Imprints",
-  ["imprints.help"] = "Click a unit, a slot, then an imprint   Del remove",
+  ["imprints.title"] = "Imprints",
   ["imprints.modal"] = "Finish the game's imprint choice first.",
   ["imprints.list"] = "Imprints of unit %d  %d/%d",
   ["imprints.locked"] = "(locked)",
@@ -75,5 +74,13 @@ return {
   ["imprints.full"] = "All imprint slots of this unit are full.",
   ["imprints.none"] = "No imprints.",
   ["imprints.passes"] = "Passes on when absorbed: %s",
-  ["imprints.unit_meta"] = "%s  rank %s  imprints %d/%d",
+
+  -- Units (the tab: level and stars here, imprints above)
+  ["units.help"] = "Click a unit, a slot, then an imprint   -/+ level   Del remove",
+  ["units.meta"] = "%s  stars %d/%d  Lv %d  imprints %d/%d",
+  ["units.lv"] = "Lv %d",
+  ["units.next"] = "Lv %d: %d stars (the game opens its class promotion)",
+  ["units.max_stars"] = "All stars reached.",
+  ["units.promotion"] = "Finish the game's class promotion first.",
+  ["units.level_failed"] = "Couldn't change the level.",
 }

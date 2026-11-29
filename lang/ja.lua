@@ -59,8 +59,7 @@ return {
   ["cores.remove_failed"] = "%s を外せませんでした。",
 
   -- Imprints
-  ["tab.imprints"] = "刻印",
-  ["imprints.help"] = "ユニット、枠、刻印の順にクリック   Del 外す",
+  ["imprints.title"] = "刻印",
   ["imprints.modal"] = "先にゲームの刻印選択を済ませてください。",
   ["imprints.list"] = "ユニット %d の刻印枠  %d/%d",
   ["imprints.locked"] = "（ロック）",
@@ -68,5 +67,13 @@ return {
   ["imprints.full"] = "このユニットの刻印枠がいっぱいです。",
   ["imprints.none"] = "刻印なし。",
   ["imprints.passes"] = "吸収されると渡す刻印：%s",
-  ["imprints.unit_meta"] = "%s  ★%s  刻印 %d/%d",
+
+  -- Units (the tab: level and stars here, imprints above)
+  ["units.help"] = "ユニット、枠、刻印の順にクリック   -/+ レベル   Del 外す",
+  ["units.meta"] = "%s  ★%d/%d  Lv %d  刻印 %d/%d",
+  ["units.lv"] = "Lv %d",
+  ["units.next"] = "Lv %d で★%d（ゲームのクラス転職が開きます）",
+  ["units.max_stars"] = "最大の★に到達しています。",
+  ["units.promotion"] = "先にゲームのクラス転職を終えてください。",
+  ["units.level_failed"] = "レベルを変更できませんでした。",
 }

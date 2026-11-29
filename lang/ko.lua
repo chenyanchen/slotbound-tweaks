@@ -59,8 +59,7 @@ return {
   ["cores.remove_failed"] = "%s 을(를) 제거하지 못했습니다.",
 
   -- Imprints
-  ["tab.imprints"] = "각인",
-  ["imprints.help"] = "유닛, 슬롯, 각인 순으로 클릭   Del 제거",
+  ["imprints.title"] = "각인",
   ["imprints.modal"] = "먼저 게임의 각인 선택을 마쳐 주세요.",
   ["imprints.list"] = "유닛 %d의 각인 칸  %d/%d",
   ["imprints.locked"] = "(잠김)",
@@ -68,5 +67,13 @@ return {
   ["imprints.full"] = "이 유닛의 각인 칸이 가득 찼습니다.",
   ["imprints.none"] = "각인 없음.",
   ["imprints.passes"] = "흡수되면 전달하는 각인: %s",
-  ["imprints.unit_meta"] = "%s  ★%s  각인 %d/%d",
+
+  -- Units (the tab: level and stars here, imprints above)
+  ["units.help"] = "유닛, 슬롯, 각인 순으로 클릭   -/+ 레벨   Del 제거",
+  ["units.meta"] = "%s  ★%d/%d  Lv %d  각인 %d/%d",
+  ["units.lv"] = "Lv %d",
+  ["units.next"] = "Lv %d: ★%d (게임의 클래스 전직이 열립니다)",
+  ["units.max_stars"] = "최대 ★에 도달했습니다.",
+  ["units.promotion"] = "먼저 게임의 클래스 전직을 마치세요.",
+  ["units.level_failed"] = "레벨을 바꿀 수 없습니다.",
 }

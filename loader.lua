@@ -10,15 +10,17 @@
 --   keypressed(key, scancode, rep)   return true to swallow the event
 --   mousepressed(x, y, button)       return true to swallow the event
 --   mousereleased(x, y, button)      return true to swallow the event
+--   wheelmoved(dx, dy)               return true to swallow the event
 --   onRequire(name, module)          a game module was required
 -- A feature that throws is disabled (logged), the game keeps running.
 -- Features with UI add a tab to the shared F8 panel (panel.lua, T.panel);
 -- weights.lua (T.weights) builds the bar-editor tabs (Symbol Weights, Unit
 -- Grades); picker.lua (T.picker) the slot + catalog tabs (Items, Cores,
--- Imprints). UI text goes through i18n.lua (T.tr, T.gameText, T.font) so the
+-- Units); units.lua (T.units) reads the units on the board.
+-- UI text goes through i18n.lua (T.tr, T.gameText, T.font) so the
 -- panel follows the game's language.
 
-local FEATURES = { "symbol_weights", "unit_grades", "items", "cores", "imprints", "spin_log" }
+local FEATURES = { "symbol_weights", "unit_grades", "items", "cores", "units", "spin_log" }
 
 local SRC = debug.getinfo(1, "S").source:gsub("^@", "")
 local ROOT = SRC:match("^(.*)/[^/]*$") or "."
@@ -262,7 +264,7 @@ love.graphics.present = function(...)
   return origPresent(...)
 end
 
-for _, ev in ipairs({ "keypressed", "mousepressed", "mousereleased" }) do
+for _, ev in ipairs({ "keypressed", "mousepressed", "mousereleased", "wheelmoved" }) do
   local orig = love.handlers[ev]
   love.handlers[ev] = function(...)
     if firstSwallows(ev, ...) then return end
@@ -291,7 +293,7 @@ do
     -- keep T.panel usable so features can still register tabs
     T.panel = { addTab = function() end, isShowing = function() return false end }
   end
-  for _, lib in ipairs({ "weights.lua", "picker.lua" }) do
+  for _, lib in ipairs({ "weights.lua", "picker.lua", "units.lua" }) do
     local okL, errL = pcall(function() return T.loadLua(lib)(T) end)
     if not okL then log("%s failed to load: %s", lib, tostring(errL)) end
   end
