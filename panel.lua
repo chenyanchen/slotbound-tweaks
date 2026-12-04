@@ -250,18 +250,33 @@ return function(T)
     g.setColor(C.bg); g.rectangle("fill", x, y, w, h, 12 * s)
     g.setColor(C.gold); g.setLineWidth(2 * s); g.rectangle("line", x, y, w, h, 12 * s)
 
-    -- tab bar
+    -- tab bar (shrink horizontal padding if needed so tabs clear the right-aligned hint)
     local tabFont = T.font(20 * s)
+    local hintFont = T.font(14 * s)
+    local hintText = T.tr("panel.hint")
+    local hintW = hintFont:getWidth(hintText)
     local tx, ty, th = x + pad, y + pad, math.floor(36 * s)
     local cur = activeTab()
+    local titles, textSum = {}, 0
     for i, t in ipairs(P.tabs) do
       local title = type(t.title) == "function" and t.title() or tostring(t.title)
-      local tw = tabFont:getWidth(title) + 32 * s
-      P.hit["tab" .. i] = P.button({ tx, ty, tw, th }, title, tabFont, t == cur)
-      tx = tx + tw + 8 * s
+      titles[i] = title
+      textSum = textSum + tabFont:getWidth(title)
     end
-    g.setFont(T.font(14 * s)); g.setColor(C.dim)
-    g.printf(T.tr("panel.hint"), x + pad, ty + (th - T.font(14 * s):getHeight()) / 2, w - pad * 2, "right")
+    local n = #P.tabs
+    local tabPad, tabGap = 32 * s, 8 * s
+    local avail = (w - pad * 2) - hintW - 16 * s
+    if n > 0 and textSum + n * tabPad + math.max(0, n - 1) * tabGap > avail then
+      tabGap = 6 * s
+      tabPad = math.max(12 * s, math.floor((avail - textSum - math.max(0, n - 1) * tabGap) / n))
+    end
+    for i, t in ipairs(P.tabs) do
+      local tw = tabFont:getWidth(titles[i]) + tabPad
+      P.hit["tab" .. i] = P.button({ tx, ty, tw, th }, titles[i], tabFont, t == cur)
+      tx = tx + tw + tabGap
+    end
+    g.setFont(hintFont); g.setColor(C.dim)
+    g.printf(hintText, x + pad, ty + (th - hintFont:getHeight()) / 2, w - pad * 2, "right")
     g.setColor(1, 1, 1, 0.12); g.rectangle("fill", x + pad, ty + th + 8 * s, w - pad * 2, 1)
 
     -- footer: leaderboard status (shared by every tab)

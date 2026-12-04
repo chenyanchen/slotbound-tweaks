@@ -20,7 +20,7 @@
 -- UI text goes through i18n.lua (T.tr, T.gameText, T.font) so the
 -- panel follows the game's language.
 
-local FEATURES = { "symbol_weights", "unit_grades", "items", "cores", "units", "spin_log" }
+local FEATURES = { "symbol_weights", "unit_grades", "items", "cores", "units", "auto_battle", "spin_log" }
 
 local SRC = debug.getinfo(1, "S").source:gsub("^@", "")
 local ROOT = SRC:match("^(.*)/[^/]*$") or "."

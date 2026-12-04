@@ -23,6 +23,7 @@ All features with settings live in one panel: press `F8` to open it, `Tab` to sw
 | **Items** | `F8` → Items | Add, swap, level or delete the run's items, or choose what the shop sells. |
 | **Cores** | `F8` → Cores | Add, swap or remove the run's cores, or choose what the core selection offers. |
 | **Units** | `F8` → Units | Edit the units on the board: their level (Lv), and add, swap, level or remove their imprints. |
+| **Auto Battle** | `F8` → Auto Battle | Toggle to automatically start the next battle as soon as prep phase is ready. |
 | **Spin Log** | none | Optional per-spin diagnostics written to `logs/tweaks.log`. Off by default. |
 
 Symbols, unit grades, items, cores and imprints, with their names, effects and icons, are all read from the game itself, so new content from a game update shows up without changing the tweaks.
@@ -128,6 +129,13 @@ The list of units on the board scrolls (mouse wheel) when there are more than fi
 - Levels have no upper limit, as in the game. When a unit reaches the level of its next star, the game opens its own class promotion choice, just as after absorbing. Close the panel (`F8`) to choose; editing waits until the choice is made.
 - Levels can't go below what the unit's current stars need. Setting a level applies the game's level bonus to the stats; it doesn't add the extra stats absorbing units gives.
 
+### Auto Battle tab
+
+Off by default. Toggle it on (or press `E` / `Space`) to automatically trigger Start Battle as soon as the prep phase is ready.
+
+- Automatically pauses while any choice modal (cores, class promotion, imprints, awakening, abyss doors), shop, fate stones, absorb mode, manual core targeting, pause menu, tutorial, or the `F8` panel is open.
+- The status box shows what Auto Battle is currently doing or waiting for, along with the current wave and how many battles it has started this session.
+
 ## Configuration
 
 Each feature keeps its settings in `config/<feature>.lua`, which is created on first run. You can edit these files in-game or by hand.
@@ -161,6 +169,7 @@ Slotbound is a LÖVE 11.5 / LuaJIT game. Its code ships encrypted, and the launc
 6. **Unit Grades** rewrites `src.data.constants`' `unitGrades.probabilities`, which the game reads on every unit spawn, and bypasses `src.game.luck`'s grade pity while active.
 7. **Cores** adds and removes cores through the game's own `src.game.cores` `select` / `remove`, and edits the selection screen's offers (`ui._coreSelect.offers`).
 8. **Units** edits the board units (`battlefield.rosterUnits`). Levels are set with the game's own level setter; on reaching a new star it runs the game's promotion check, which opens its class promotion choice. Imprints are built from `src.data.constants`' `imprint.definitions` with the game's own level helper, the one absorbing uses.
+9. **Auto Battle** checks the game's own battle-start readiness guards (`__slotCanStartBattleNow`, `BattleStartGuard.canStart`) along with modal, shop, absorb and targeting checks, then starts the battle via the game's own `"battle"` shortcut action (`__slotRunShortcutAction("battle")`).
 
 When launched from Steam, `launch.sh` takes two extra steps:
 
